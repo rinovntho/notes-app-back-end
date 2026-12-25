@@ -1,7 +1,21 @@
 const { nanoid } = require('nanoid');
 const notes = require('./notes');
 
+const isValidNote = (payload) => Boolean(payload)
+  && typeof payload.title === 'string' && payload.title.trim() !== ''
+  && typeof payload.body === 'string'
+  && Array.isArray(payload.tags) && payload.tags.every((tag) => typeof tag === 'string');
+
+const invalidNote = (h) => h.response({
+  status: 'fail',
+  message: 'Catatan tidak valid. Isi title, tags, dan body dengan benar',
+}).code(400);
+
 const addNoteHandler = (request, h) => {
+  if (!isValidNote(request.payload)) {
+    return invalidNote(h);
+  }
+
   const { title, tags, body } = request.payload;
 
   const id = nanoid(16);
@@ -63,6 +77,10 @@ const getNoteByIdHandler = (request, h) => {
 };
 
 const editNoteByIdHandler = (request, h) => {
+  if (!isValidNote(request.payload)) {
+    return invalidNote(h);
+  }
+
   const { id } = request.params;
 
   const { title, tags, body } = request.payload;
